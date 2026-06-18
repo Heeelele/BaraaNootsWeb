@@ -1,0 +1,44 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <title>Нэвтрэх</title>
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div class="logo">BN</div>
+
+            <h1>Барааны нөөцийн систем</h1>
+            <p>Системд нэвтрэх</p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-box">@ViewBag.Error</div>
+            }
+
+            <form method="post">
+                <label>Нэвтрэх нэр</label>
+                <input type="text" name="username" placeholder="admin">
+
+                <label>Нууц үг</label>
+                <input type="password" name="password" placeholder="admin123">
+
+                <button type="submit">Нэвтрэх</button>
+            </form>
+
+            <div class="demo-users">
+                <strong>Туршилтын хэрэглэгч:</strong>
+                <span>admin / admin123</span>
+                <span>warehouse / warehouse123</span>
+                <span>cashier / cashier123</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

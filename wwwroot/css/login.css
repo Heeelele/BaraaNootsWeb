@@ -1,0 +1,120 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.28), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.24), transparent 34%),
+        #0f172a;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login-card {
+    width: 430px;
+    background: white;
+    border-radius: 28px;
+    padding: 34px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+}
+
+.logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 900;
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+h1 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 28px;
+}
+
+p {
+    margin: 0 0 24px;
+    color: #64748b;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-weight: 800;
+    color: #334155;
+    margin-top: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px 15px;
+    border-radius: 14px;
+    border: 1px solid #dbe3ef;
+    background: #f8fafc;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+    background: white;
+}
+
+button {
+    margin-top: 16px;
+    border: none;
+    padding: 15px;
+    border-radius: 14px;
+    color: white;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.error-box {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    font-weight: 700;
+}
+
+.demo-users {
+    margin-top: 22px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.demo-users strong {
+    color: #0f172a;
+}
