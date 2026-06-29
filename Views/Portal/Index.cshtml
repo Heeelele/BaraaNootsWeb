@@ -1,0 +1,1277 @@
+﻿@model BaraaNootsWeb.Models.PortalViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Барааны нөөцийн систем</title>
+
+    <style>
+        :root {
+            --bg: #07111f;
+            --white: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --purple: #7c3aed;
+            --cyan: #06b6d4;
+            --green: #10b981;
+            --orange: #f97316;
+            --red: #ef4444;
+            --card: rgba(255,255,255,0.96);
+            --shadow: 0 30px 90px rgba(2,6,23,.32);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 8% 12%, rgba(124,58,237,.30), transparent 27%),
+                radial-gradient(circle at 90% 18%, rgba(6,182,212,.20), transparent 27%),
+                radial-gradient(circle at 82% 88%, rgba(37,99,235,.24), transparent 30%),
+                linear-gradient(135deg, #07111f, #101827 48%, #07101e);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+        }
+
+        .site {
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 58px;
+            background: rgba(255,255,255,.92);
+            border-bottom: 1px solid rgba(226,232,240,.8);
+            backdrop-filter: blur(18px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 950;
+            background: linear-gradient(135deg, var(--purple), var(--blue), var(--cyan));
+            box-shadow: 0 16px 36px rgba(37,99,235,.35);
+        }
+
+        .brand strong {
+            font-size: 22px;
+            letter-spacing: -0.7px;
+        }
+
+        .brand span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav button,
+        .nav a {
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            color: #334155;
+            background: transparent;
+            padding: 11px 14px;
+            border-radius: 999px;
+            font-weight: 900;
+            transition: .18s ease;
+        }
+
+        .nav button:hover,
+        .nav button.active,
+        .nav a:hover {
+            color: #fff;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+            box-shadow: 0 14px 30px rgba(37,99,235,.22);
+        }
+
+        .hero {
+            min-height: 620px;
+            display: grid;
+            grid-template-columns: 1.08fr .92fr;
+            gap: 44px;
+            align-items: center;
+            padding: 74px 58px 52px;
+            max-width: 1520px;
+            margin: 0 auto;
+        }
+
+        .hero-copy {
+            color: #fff;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 15px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.18);
+            font-weight: 950;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(46px, 5.8vw, 82px);
+            line-height: .95;
+            letter-spacing: -3.8px;
+        }
+
+        .hero p {
+            max-width: 700px;
+            margin: 26px 0 0;
+            color: #cbd5e1;
+            font-size: 20px;
+            line-height: 1.75;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+            padding: 0 20px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 950;
+            border: 1px solid rgba(255,255,255,.18);
+            transition: .18s ease;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--purple), var(--blue), var(--cyan));
+            box-shadow: 0 18px 42px rgba(37,99,235,.34);
+        }
+
+        .btn-ghost {
+            color: #fff;
+            background: rgba(255,255,255,.10);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero-visual {
+            position: relative;
+            min-height: 510px;
+            border-radius: 42px;
+            overflow: hidden;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,.88), rgba(255,255,255,.66)),
+                url('https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1300&q=80');
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,.72);
+        }
+
+        .hero-visual::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.18));
+        }
+
+        .floating-card {
+            position: absolute;
+            z-index: 2;
+            left: 28px;
+            right: 28px;
+            bottom: 28px;
+            padding: 24px;
+            border-radius: 28px;
+            background: rgba(15,23,42,.86);
+            border: 1px solid rgba(255,255,255,.12);
+            backdrop-filter: blur(18px);
+            color: #fff;
+        }
+
+        .floating-card h3 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: -.8px;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .mini {
+            padding: 15px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.10);
+        }
+
+        .mini span {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .mini strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 22px;
+        }
+
+        .content {
+            max-width: 1520px;
+            margin: 0 auto;
+            padding: 0 58px 70px;
+        }
+
+        .window {
+            background: rgba(255,255,255,.94);
+            border: 1px solid rgba(255,255,255,.70);
+            border-radius: 38px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .window-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 22px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+        }
+
+        .window-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            border: 0;
+            cursor: pointer;
+            padding: 12px 15px;
+            border-radius: 999px;
+            font-weight: 950;
+            color: #334155;
+            background: #eef5ff;
+            transition: .18s ease;
+        }
+
+        .tab.active {
+            color: #fff;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+            box-shadow: 0 14px 30px rgba(37,99,235,.22);
+        }
+
+        .user {
+            color: #475569;
+            font-weight: 900;
+        }
+
+        .panel {
+            display: none;
+            padding: 28px;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .kpi {
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+            border-radius: 28px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 16px 42px rgba(15,23,42,.08);
+        }
+
+        .kpi::after {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            top: -76px;
+            right: -64px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(124,58,237,.16), rgba(6,182,212,.16));
+        }
+
+        .kpi span {
+            color: var(--muted);
+            font-weight: 900;
+        }
+
+        .kpi strong {
+            display: block;
+            margin-top: 12px;
+            font-size: 34px;
+            letter-spacing: -1.3px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.25fr .75fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .box {
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .box-head {
+            padding: 20px 22px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .box-head h2 {
+            margin: 0;
+            letter-spacing: -.7px;
+        }
+
+        .box-head p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #edf2f7;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fbff;
+            color: #334155;
+            font-weight: 950;
+        }
+
+        tr:hover td {
+            background: #f8fbff;
+        }
+
+        .risk {
+            display: inline-flex;
+            padding: 7px 10px;
+            border-radius: 999px;
+            font-weight: 950;
+            font-size: 12px;
+        }
+
+        .risk-normal { color: #065f46; background: #d1fae5; }
+        .risk-low { color: #9a3412; background: #ffedd5; }
+        .risk-critical { color: #991b1b; background: #fee2e2; }
+        .risk-price { color: #6d28d9; background: #ede9fe; }
+
+        .alert-list {
+            display: grid;
+            gap: 12px;
+            padding: 18px;
+        }
+
+        .alert-item {
+            padding: 16px;
+            border-radius: 20px;
+            background: #f8fbff;
+            border: 1px solid #e2e8f0;
+        }
+
+        .alert-item strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .alert-item small {
+            color: var(--muted);
+            font-weight: 850;
+        }
+
+        .process {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .step {
+            padding: 22px;
+            border-radius: 26px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+        }
+
+        .step b {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+            margin-bottom: 14px;
+        }
+
+        .step h3 {
+            margin: 0;
+        }
+
+        .step p {
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .error {
+            margin-bottom: 18px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            color: #991b1b;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            font-weight: 850;
+        }
+
+        @@media (max-width: 1100px) {
+            .topbar { padding: 0 24px; }
+            .hero, .content { padding-left: 24px; padding-right: 24px; }
+            .hero { grid-template-columns: 1fr; }
+            .kpis { grid-template-columns: repeat(2, 1fr); }
+            .two-col { grid-template-columns: 1fr; }
+            .process { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @@media (max-width: 720px) {
+            .nav { display: none; }
+            .kpis { grid-template-columns: 1fr; }
+            .process { grid-template-columns: 1fr; }
+            .hero h1 { letter-spacing: -2px; }
+            .window-head { align-items: flex-start; flex-direction: column; }
+        }
+    .quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    margin-top: 14px;
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 950;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    box-shadow: 0 18px 42px rgba(37,99,235,.22);
+}
+
+.quick-link:hover {
+    transform: translateY(-1px);
+}
+</style>
+
+<style>
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    a, button {
+        pointer-events: auto !important;
+    }
+
+    .top-nav a,
+    .nav-link,
+    .link-btn {
+        cursor: pointer !important;
+        user-select: none;
+    }
+
+    * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.12s !important;
+    }
+.quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    margin-top: 14px;
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 950;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    box-shadow: 0 18px 42px rgba(37,99,235,.22);
+}
+
+.quick-link:hover {
+    transform: translateY(-1px);
+}
+</style>
+
+
+<style id="portal-clean-hero-patch">
+    /* Дээд hero хэсгийн хоосон зай багасгах */
+    .hero,
+    .hero-section,
+    .landing-hero,
+    .main-hero {
+        padding-top: 70px !important;
+        padding-bottom: 60px !important;
+        min-height: auto !important;
+    }
+
+    /* Senior badge үлдсэн байвал нуух */
+    .hero-badge,
+    .badge-line,
+    .senior-badge,
+    .system-badge {
+        display: none !important;
+    }
+
+    /* Hero button group үлдсэн байвал нуух */
+    .hero-actions,
+    .hero-buttons,
+    .landing-actions,
+    .cta-actions {
+        display: none !important;
+    }
+
+    /* Баруун талын зураг тод болгох */
+    .hero img,
+    .hero-section img,
+    .landing-hero img,
+    .main-hero img,
+    .hero-visual img,
+    .image-card img,
+    .preview-card img {
+        opacity: 1 !important;
+        filter: none !important;
+        mix-blend-mode: normal !important;
+    }
+
+    /* Зураг дээр байгаа хэт цагаан overlay-г багасгах */
+    .hero-visual::before,
+    .hero-visual::after,
+    .image-card::before,
+    .image-card::after,
+    .preview-card::before,
+    .preview-card::after {
+        opacity: .18 !important;
+        background: rgba(255,255,255,.18) !important;
+    }
+
+    /* Header бага зайтай цэвэр харагдуулах */
+    header,
+    .header,
+    .top-header,
+    .navbar {
+        min-height: 82px !important;
+    }
+
+    /* Хоосон болсон button wrapper байвал зай авахгүй */
+    .hero-actions:empty,
+    .hero-buttons:empty,
+    .landing-actions:empty,
+    .cta-actions:empty {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+</style>
+
+
+
+
+</head>
+
+<body>
+    <div class="site">
+        <header class="topbar">
+            <a class="brand" href="/Portal">
+                <div class="logo">BN</div>
+                <div>
+                    <strong>Барааны нөөц</strong>
+                    <span>Бараа бүртгэл • Нөөц хяналт</span>
+                </div>
+            </a>
+
+            
+        </header>
+
+        <section class="hero">
+            <div class="hero-copy">
+                
+                <h1>Барааны нөөцийг ухаалгаар удирдах веб систем</h1>
+                <p>
+                    Дэлгүүр, агуулах, худалдааны байгууллагад зориулсан бараа бүртгэл,
+                    үлдэгдэл хяналт, үнэний шалгалт, Нөөц нэмэх гаргах систем.
+                </p>
+
+                
+            </div>
+
+            <div class="hero-visual">
+                <div class="floating-card">
+                    <h3>Өнөөдрийн системийн үзүүлэлт</h3>
+                    <div class="mini-grid">
+                        <div class="mini">
+                            <span>Нийт бараа</span>
+                            <strong>@Model.Summary.TotalProducts.ToString("N0")</strong>
+                        </div>
+                        <div class="mini">
+                            <span>Үлдэгдэл</span>
+                            <strong>@Model.Summary.TotalStockQty.ToString("N0")</strong>
+                        </div>
+                        <div class="mini">
+                            <span>Эрсдэл</span>
+                            <strong>@((Model.Summary.LowStockCount + Model.Summary.CriticalCount + Model.Summary.PriceIssueCount).ToString("N0"))</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="content">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="error">Алдаа: @Model.ErrorMessage</div>
+            }
+
+            <section class="window">
+                <div class="window-head">
+                    <div class="window-tabs">
+                        <button class="tab active" data-target="dashboard">Хянах самбар</button>
+                        <button class="tab" data-target="grid">Барааны жагсаалт</button>
+                        <button class="tab" data-target="smart">Ухаалаг санал</button>
+                        <button class="tab" data-target="Алдаа засах">Аномали</button>
+                        
+                    </div>
+
+                    <div class="user">@Model.Username · @Model.RoleName</div>
+                </div>
+
+                <div id="dashboard" class="panel active">
+                    <div class="kpis">
+                        <div class="kpi"><span>Нийт бараа</span><strong>@Model.Summary.TotalProducts.ToString("N0")</strong></div>
+                        <div class="kpi"><span>Нийт үлдэгдэл</span><strong>@Model.Summary.TotalStockQty.ToString("N0")</strong></div>
+                        <div class="kpi"><span>Нөөцийн нийт үнэ</span><strong>@Model.Summary.TotalStockValue.ToString("N0")₮</strong></div>
+                        <div class="kpi"><span>Бага нөөц</span><strong>@Model.Summary.LowStockCount.ToString("N0")</strong></div>
+                        <div class="kpi"><span>Нөөц дууссан</span><strong>@Model.Summary.CriticalCount.ToString("N0")</strong></div>
+                        <div class="kpi"><span>Үнийн алдаа</span><strong>@Model.Summary.PriceIssueCount.ToString("N0")</strong></div>
+                    </div>
+
+                    <div class="two-col">
+                        <div class="box">
+                            <div class="box-head">
+                                <h2>Системийн үндсэн workflow</h2>
+                                <p>Хэрэглэгч системийг ямар дарааллаар ашиглахыг харуулна.</p>
+                            </div>
+                            <div style="padding:20px;">
+                                <div class="process">
+                                    <div class="step"><b>1</b><h3>Бүртгэл</h3><p>Хэрэглэгч бүртгүүлж системд нэвтрэх эрх авна.</p></div>
+                                    <div class="step"><b>2</b><h3>Нөөц хяналт</h3><p>Бараа, үнэ, barcode, нийлүүлэгч, үлдэгдлийг харна.</p></div>
+                                    <div class="step"><b>3</b><h3>Smart шалгалт</h3><p>Бага нөөц, үнэний эрсдэл, дахин захиалгыг илрүүлнэ.</p></div>
+                                    <div class="step"><b>4</b><h3></h3><p></p></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="box">
+                            <div class="box-head">
+                                <h2>Түргэн холбоос</h2>
+                                <p>Бодит ажиллагаатай хэсгүүд рүү орно.</p>
+                            </div>
+                            <div class="alert-list">
+                                <a class="btn btn-primary" href="/Products">Нийт бараа нээх</a>
+                                
+                                <a class="btn btn-primary" href="/Smart">Алдаа засах хэсэг</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="grid" class="panel">
+                    <div class="box">
+                        <div class="box-head">
+                            <h2>Барааны жагсаалтын preview</h2>
+                            <p>Доорх нь сүүлийн бүртгэгдсэн бараанууд. Бүрэн grid-г нээхийн тулд Нийт бараа товч дарна.</p>
+                        </div>
+                        <div style="overflow:auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Barcode</th>
+                                        <th>Бараа</th>
+                                        <th>Ангилал</th>
+                                        <th>Нийлүүлэгч</th>
+                                        <th>Үнэ</th>
+                                        <th>Үлдэгдэл</th>
+                                        <th>Risk</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var p in Model.Products)
+                                    {
+                                        var riskClass = p.RiskLevel == "Critical" ? "risk-critical"
+                                            : p.RiskLevel == "Low Stock" ? "risk-low"
+                                            : p.RiskLevel == "Price Risk" ? "risk-price"
+                                            : "risk-normal";
+
+                                        <tr>
+                                            <td>@p.ProductID</td>
+                                            <td>@p.Barcode</td>
+                                            <td><strong>@p.ProductName</strong></td>
+                                            <td>@p.CategoryName</td>
+                                            <td>@p.SupplierName</td>
+                                            <td>@p.SalePrice.ToString("N0")₮</td>
+                                            <td>@p.StockQty.ToString("N0")</td>
+                                            <td><span class="risk @riskClass">@p.RiskLevel</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="padding:20px;">
+                            <a class="btn btn-primary" href="/Products">Бүрэн Нийт бараа руу орох</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="smart" class="panel">
+                    <div class="two-col">
+                        <div class="box">
+                            <div class="box-head">
+                                <h2>Ухаалаг Нөөц нэмэх</h2>
+                                <p>StockQty, MinStockQty, үнэний эрсдэл дээр үндэслэнэ.</p>
+                            </div>
+                            <div class="alert-list">
+                                @foreach (var item in Model.SmartAlerts)
+                                {
+                                    <div class="alert-item">
+                                        <strong>@item.ProductName</strong>
+                                        <small>
+                                            @item.Reason · Үлдэгдэл: @item.StockQty · Доод нөөц: @item.MinStockQty ·
+                                            Санал: @item.SuggestedOrderQty ширхэг
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="box">
+                            <div class="box-head">
+                                <h2>Smart logic</h2>
+                                <p>Систем бараанд эрсдэлийн түвшин автоматаар өгнө.</p>
+                            </div>
+                            <div class="alert-list">
+                                <div class="alert-item"><strong>Нөөц дууссан</strong><small>Үлдэгдэл 0 эсвэл түүнээс бага.</small></div>
+                                <div class="alert-item"><strong>Low Stock</strong><small>Үлдэгдэл доод нөөцөөс бага.</small></div>
+                                <div class="alert-item"><strong>Price Risk</strong><small>Зарах үнэ авах үнээс бага эсвэл тэнцүү.</small></div>
+                                <a class="btn btn-primary" href="/Smart">Дэлгэрэнгүй Ухаалаг хяналт</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="Алдаа засах" class="panel">
+                    <div class="kpis">
+                        <div class="kpi"><span>Бага нөөц</span><strong>@Model.Summary.LowStockCount.ToString("N0")</strong></div>
+                        <div class="kpi"><span>Critical stock</span><strong>@Model.Summary.CriticalCount.ToString("N0")</strong></div>
+                        <div class="kpi"><span>Үнийн алдаа</span><strong>@Model.Summary.PriceIssueCount.ToString("N0")</strong></div>
+                    </div>
+
+                    <div style="margin-top:20px;" class="box">
+                        <div class="box-head">
+                            <h2>Алдаа засах detection</h2>
+                            <p>Систем бага үлдэгдэл, Үнийн алдаа, эрсдэлтэй өгөгдлийг дүрэмд суурилан илрүүлнэ.</p>
+                        </div>
+                        <div style="padding:20px;">
+                            <a class="btn btn-primary" href="/Smart">Алдаа засах grid харах</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="access" class="panel">
+                    <div class="process">
+                        <div class="step"><b>A</b><h3></h3><p></p></div>
+                        <div class="step"><b>V</b><h3></h3><p></p></div>
+                        <div class="step"><b>S</b><h3></h3><p></p></div>
+                        <div class="step"><b>L</b><h3></h3><p></p></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const buttons = document.querySelectorAll(".tab, .nav-tab");
+        const panels = document.querySelectorAll(".panel");
+
+        function openPanel(id) {
+            panels.forEach(p => p.classList.remove("active"));
+            document.getElementById(id)?.classList.add("active");
+
+            document.querySelectorAll(".tab, .nav-tab").forEach(b => {
+                b.classList.toggle("active", b.dataset.target === id);
+            });
+
+            document.querySelector(".window")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        buttons.forEach(btn => {
+            btn.addEventListener("click", () => openPanel(btn.dataset.target));
+        });
+    </script>
+
+<!-- inventory-chatbot-widget -->
+<div class="inventory-chatbot-widget" id="inventoryChatbotWidget">
+    <button class="chatbot-toggle" type="button" onclick="toggleInventoryChatbot()">
+        💬
+    </button>
+
+    <section class="chatbot-panel" id="inventoryChatbotPanel">
+        <div class="chatbot-head">
+            <div>
+                <strong>Системийн туслах</strong>
+                <span>Бараа, үлдэгдэл, үнэ асуугаарай</span>
+            </div>
+            <button type="button" onclick="toggleInventoryChatbot()">×</button>
+        </div>
+
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="bot-msg">
+                Сайн байна уу. Надаас “нийт бараа хэд вэ”, “Бага нөөц бараа”, “Үнийн алдаа” гэж асууж болно.
+            </div>
+        </div>
+
+        <div class="chatbot-quick">
+            <button type="button" onclick="quickAsk('нийт бараа хэд вэ')">Нийт бараа</button>
+            <button type="button" onclick="quickAsk('Бага нөөц бараа харуул')">Бага нөөц</button>
+            <button type="button" onclick="quickAsk('Үнийн алдаатай бараа харуул')">Үнийн алдаа</button>
+        </div>
+
+        <form class="chatbot-form" onsubmit="sendChatbotMessage(event)">
+            <input id="chatbotInput" autocomplete="off" placeholder="Асуултаа бич..." />
+            <button type="submit">Илгээх</button>
+        </form>
+    </section>
+</div>
+
+<style>
+.inventory-chatbot-widget {
+    position: fixed;
+    right: 26px;
+    bottom: 26px;
+    z-index: 999999;
+    font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+
+.chatbot-toggle {
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 22px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 26px;
+    background: linear-gradient(135deg, #7c3aed, #2563eb, #06b6d4);
+    box-shadow: 0 20px 48px rgba(37, 99, 235, .38);
+}
+
+.chatbot-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 78px;
+    width: 390px;
+    overflow: hidden;
+    border-radius: 26px;
+    background: rgba(255,255,255,.98);
+    border: 1px solid rgba(255,255,255,.72);
+    box-shadow: 0 30px 90px rgba(2,6,23,.34);
+}
+
+.chatbot-panel.open {
+    display: block;
+}
+
+.chatbot-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+.chatbot-head strong {
+    display: block;
+    font-size: 17px;
+}
+
+.chatbot-head span {
+    display: block;
+    margin-top: 4px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.chatbot-head button {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 24px;
+    background: rgba(255,255,255,.12);
+}
+
+.chatbot-messages {
+    height: 310px;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+    background: #f8fbff;
+}
+
+.bot-msg,
+.user-msg {
+    white-space: pre-line;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.bot-msg {
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+}
+
+.user-msg {
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    justify-self: end;
+    max-width: 88%;
+}
+
+.chatbot-quick {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.chatbot-quick button {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 11px;
+    cursor: pointer;
+    font-weight: 850;
+    white-space: nowrap;
+    color: #1e293b;
+    background: #e2e8f0;
+}
+
+.chatbot-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.chatbot-form input {
+    min-height: 44px;
+    border-radius: 15px;
+    border: 1px solid #dbe5f2;
+    padding: 0 13px;
+    outline: none;
+    font-weight: 750;
+}
+
+.chatbot-form input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 4px rgba(124,58,237,.12);
+}
+
+.chatbot-form button {
+    border: none;
+    border-radius: 15px;
+    padding: 0 15px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: 950;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+@@media (max-width: 600px) {
+    .chatbot-panel {
+        width: calc(100vw - 34px);
+        right: -8px;
+    }
+}
+.quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    margin-top: 14px;
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 950;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    box-shadow: 0 18px 42px rgba(37,99,235,.22);
+}
+
+.quick-link:hover {
+    transform: translateY(-1px);
+}
+</style>
+
+<script>
+function toggleInventoryChatbot() {
+    const panel = document.getElementById("inventoryChatbotPanel");
+    panel.classList.toggle("open");
+}
+
+function appendChatMessage(text, type) {
+    const box = document.getElementById("chatbotMessages");
+    const div = document.createElement("div");
+    div.className = type === "user" ? "user-msg" : "bot-msg";
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+function quickAsk(text) {
+    const input = document.getElementById("chatbotInput");
+    input.value = text;
+    sendChatbotText(text);
+}
+
+async function sendChatbotMessage(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("chatbotInput");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    input.value = "";
+    await sendChatbotText(text);
+}
+
+async function sendChatbotText(text) {
+    appendChatMessage(text, "user");
+
+    try {
+        const response = await fetch("/Chatbot/Ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: text })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            appendChatMessage(result.reply, "bot");
+        } else {
+            appendChatMessage(result.message || "Хариу авах үед алдаа гарлаа.", "bot");
+        }
+    } catch (error) {
+        appendChatMessage("Сервертэй холбогдоход алдаа гарлаа.", "bot");
+        console.error(error);
+    }
+}
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="remove-smart-menu-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("a, button, li").forEach(function (el) {
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        if (text === "Ухаалаг хяналт" || text === "Ухаалаг хяналт нээх") {
+            el.remove();
+        }
+    });
+});
+</script>
+
+
+<script id="translate-critical-label-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("body *").forEach(function (el) {
+        if (el.children.length > 0) return;
+
+        const text = (el.textContent || "").trim();
+
+        if (text === "Critical") {
+            el.textContent = "Нөөц дууссан";
+        }
+
+        if (text === "Low Stock") {
+            el.textContent = "Бага нөөц";
+        }
+
+        if (text === "Price Risk") {
+            el.textContent = "Үнийн эрсдэл";
+        }
+    });
+});
+</script>
+
+
+<script id="username-only-display-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("body *").forEach(function (el) {
+        if (el.children.length > 0) return;
+
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        const match = text.match(/^([a-zA-Z0-9_.-]+)\s*[•·-]\s*(Admin|Viewer|User|Админ|Хэрэглэгч)$/);
+
+        if (match) {
+            el.textContent = match[1];
+        }
+    });
+});
+</script>
+
+
+
+
+
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

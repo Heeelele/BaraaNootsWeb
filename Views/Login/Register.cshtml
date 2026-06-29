@@ -1,0 +1,112 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Бүртгүүлэх";
+}
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Барааны нөөцийн систем - Бүртгүүлэх</title>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-card">
+            <div class="brand-row">
+                <div class="brand-logo">BN</div>
+                <div>
+                    <h1>Шинэ хэрэглэгч</h1>
+                    <p>Системд нэвтрэх хэрэглэгчийн бүртгэл үүсгэнэ.</p>
+                </div>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert error">@ViewBag.Error</div>
+            }
+
+            <form method="post" asp-controller="Login" asp-action="Register" class="auth-form">
+                <label>
+                    <span>Бүтэн нэр</span>
+                    <input name="fullName" placeholder="Жишээ: Төгөлдөр" required />
+                </label>
+
+                <label>
+                    <span>Нэвтрэх нэр</span>
+                    <input name="username" autocomplete="username" placeholder="Жишээ: tuguldur" required />
+                </label>
+
+                <label>
+                    <span>Имэйл</span>
+                    <input name="email" type="email" placeholder="name@example.com" />
+                </label>
+
+                <label>
+                    <span>Нууц үг</span>
+                    <input name="password" type="password" autocomplete="new-password" placeholder="Хамгийн багадаа 6 тэмдэгт" required />
+                </label>
+
+                <label>
+                    <span>Нууц үг давтах</span>
+                    <input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Нууц үгээ давтана уу" required />
+                </label>
+
+                <button type="submit">Бүртгүүлэх</button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Бүртгэлтэй юу?</span>
+                <a asp-controller="Login" asp-action="Index">Нэвтрэх</a>
+            </div>
+
+            <div class="hint-box">
+                <strong>Анхаарах</strong>
+                <span>Шинэ хэрэглэгч Viewer эрхтэй үүснэ. Бараа өөрчлөх эрх зөвхөн admin-д байна.</span>
+            </div>
+        </section>
+
+        <section class="auth-info">
+            <div class="info-badge">Role Based Access</div>
+            <h2>Хэрэглэгч бүр өөрийн эрхийн түвшнээр систем ашиглана.</h2>
+            <p>Viewer нь мэдээлэл харах, Admin нь бараа удирдах эрхтэй.</p>
+        </section>
+    </main>
+
+<script id="remove-smart-menu-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("a, button, li").forEach(function (el) {
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        if (text === "Ухаалаг хяналт" || text === "Ухаалаг хяналт нээх") {
+            el.remove();
+        }
+    });
+});
+</script>
+
+
+<script id="username-only-display-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("body *").forEach(function (el) {
+        if (el.children.length > 0) return;
+
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        const match = text.match(/^([a-zA-Z0-9_.-]+)\s*[•·-]\s*(Admin|Viewer|User|Админ|Хэрэглэгч)$/);
+
+        if (match) {
+            el.textContent = match[1];
+        }
+    });
+});
+</script>
+
+</body>
+</html>
+
+
+
+
+

@@ -1,601 +1,1042 @@
-﻿@model BaraaNootsWeb.Models.ProductPagedViewModel
-@using System.Text.Json
+﻿@using System.Text.Json
 @using Microsoft.AspNetCore.Http
+@model BaraaNootsWeb.Models.ProductPagedViewModel
 
 @{
     Layout = null;
 
-    var categoriesJson = JsonSerializer.Serialize(Model.Categories.Select(x => new
-    {
-        id = x.Id,
-        name = x.Name
-    }));
+    var currentUsername = Context.Session.GetString("Username") ?? "";
+    var currentRole = Context.Session.GetString("RoleName") ?? "Viewer";
+    var isAdmin = currentRole == "Admin";
 
-    var suppliersJson = JsonSerializer.Serialize(Model.Suppliers.Select(x => new
-    {
-        id = x.Id,
-        name = x.Name
-    }));
+    var categoriesJson = JsonSerializer.Serialize(Model.Categories);
+    var suppliersJson = JsonSerializer.Serialize(Model.Suppliers);
 }
 
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-    <meta charset="UTF-8">
-    <title>Барааны нөөцийн систем</title>
-    <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/25.1.3/css/dx.light.css">
-    <link rel="stylesheet" href="/css/site.css">
-</head>
-<body>
-    <aside class="sidebar">
-        <div class="logo">BN</div>
-        <h2>Барааны нөөц</h2>
+    <meta charset="utf-8" />
+    <title>Нийт бараа - Барааны нөөц</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-        <nav>
-            <a href="#dashboard">Хянах самбар</a>
-            <a href="#productsSection">GridControl</a>
-            <a href="#insightSection">Insight</a>
-            <a href="#anomalySection">Anomaly</a>
-        </nav>
-    </aside>
-
-    <main class="main">
-        <div class="user-bar">
-            <div>
-                <strong>@Context.Session.GetString("FullName")</strong>
-                <span>@Context.Session.GetString("RoleName")</span>
-            </div>
-            <a href="/Login/Logout">Гарах</a>
-        </div>
-        <section id="dashboard" class="stats top-stats">
-            <div class="stat-card purple">
-                <span>Нийт бараа</span>
-                <strong>@Model.TotalRows.ToString("N0")</strong>
-            </div>
-
-            <div class="stat-card green">
-                <span>Нийт үлдэгдэл</span>
-                <strong>@Model.TotalStockQty.ToString("N0")</strong>
-            </div>
-
-            <div class="stat-card orange">
-                <span>Үлдэгдлийн үнэ</span>
-                <strong>@Model.TotalStockValue.ToString("N0")₮</strong>
-            </div>
-
-            <div class="stat-card blue">
-                <span>Технологи</span>
-                <strong>DevExpress</strong>
-            </div>
-        </section>
-
-        <section id="productsSection" class="card grid-card">
-            <div class="section-title">
-                <div>
-                    <h2>DevExpress ASP.NET GridControl</h2>
-                    <p>50,000 барааг нэг grid дээр бүгдийг нь ачаалж, DevExpress virtual scrolling ашиглан гацахгүй харуулна. Barcode, нэр, ангилал, нийлүүлэгч, үнэ, өртөг, үлдэгдлийг шууд засна.</p>
-                </div>
-            </div>
-
-            <div id="productsGrid"></div>
-        </section>
-
-        <section id="insightSection" class="card grid-card">
-            <div class="section-title">
-                <div>
-                    <h2>Insight</h2>
-                    <p>Нөөц, үнэ, үлдэгдэл, ангиллын дүн шинжилгээ.</p>
-                </div>
-            </div>
-
-            <div class="mini-stats">
-                <div class="mini-card">
-                    <span>Бага үлдэгдэл</span>
-                    <strong id="lowStockCount">0</strong>
-                </div>
-
-                <div class="mini-card">
-                    <span>Үнэний алдаа</span>
-                    <strong id="priceIssueCount">0</strong>
-                </div>
-
-                <div class="mini-card">
-                    <span>Дууссан бараа</span>
-                    <strong id="outOfStockCount">0</strong>
-                </div>
-
-                <div class="mini-card">
-                    <span>Сөрөг үлдэгдэл</span>
-                    <strong id="negativeStockCount">0</strong>
-                </div>
-            </div>
-
-            <div class="insight-grid">
-                <div class="chart-box">
-                    <h3>Ангиллаар үлдэгдлийн үнэ</h3>
-                    <div id="categoryPie"></div>
-                </div>
-
-                <div class="chart-box">
-                    <h3>Ангиллын дэлгэрэнгүй</h3>
-                    <div id="categoryGrid"></div>
-                </div>
-            </div>
-        </section>
-
-        <section id="anomalySection" class="card grid-card">
-            <div class="section-title">
-                <div>
-                    <h2>Anomaly</h2>
-                    <p>Бага үлдэгдэл, үнэний алдаа, сөрөг үлдэгдэл, давхардсан barcode автоматаар илрүүлнэ.</p>
-                </div>
-            </div>
-
-            <div id="anomalyGrid"></div>
-        </section>
-    </main>
-
+    <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/25.1.3/css/dx.light.css" />
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn3.devexpress.com/jslib/25.1.3/js/dx.all.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            color: #0f172a;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(124,58,237,.28), transparent 28%),
+                radial-gradient(circle at 90% 18%, rgba(6,182,212,.18), transparent 28%),
+                linear-gradient(135deg, #07111f, #101827 48%, #07101e);
+        }
+
+        .shell {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            min-height: 100vh;
+            gap: 28px;
+            padding: 28px;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 28px;
+            height: calc(100vh - 56px);
+            border-radius: 30px;
+            padding: 28px;
+            background: rgba(15,23,42,.82);
+            border: 1px solid rgba(255,255,255,.10);
+            box-shadow: 0 28px 80px rgba(2,6,23,.38);
+            color: white;
+        }
+
+        .logo {
+            width: 74px;
+            height: 74px;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            font-weight: 950;
+            background: linear-gradient(135deg, #7c3aed, #2563eb, #06b6d4);
+            box-shadow: 0 18px 42px rgba(37,99,235,.36);
+            margin-bottom: 26px;
+        }
+
+        .sidebar h1 {
+            margin: 0 0 22px;
+            font-size: 28px;
+            letter-spacing: -.9px;
+        }
+
+        .nav {
+            display: grid;
+            gap: 12px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 16px 18px;
+            border-radius: 18px;
+            color: rgba(255,255,255,.92);
+            text-decoration: none;
+            font-weight: 850;
+            background: rgba(255,255,255,.075);
+            border: 1px solid rgba(255,255,255,.08);
+        }
+
+        .nav a:hover, .nav a.active {
+            background: linear-gradient(135deg, rgba(124,58,237,.42), rgba(37,99,235,.34));
+        }
+
+        .main {
+            min-width: 0;
+        }
+
+        .hero {
+            border-radius: 34px;
+            padding: 28px;
+            color: white;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+            border: 1px solid rgba(255,255,255,.12);
+            box-shadow: 0 24px 70px rgba(2,6,23,.24);
+            margin-bottom: 22px;
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .hero h2 {
+            margin: 0;
+            font-size: 38px;
+            letter-spacing: -1.4px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            margin: 10px 0 0;
+            font-size: 16px;
+        }
+
+        .role-pill {
+            padding: 12px 15px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.18);
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .panel {
+            border-radius: 34px;
+            padding: 22px;
+            background: rgba(255,255,255,.96);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow: 0 28px 78px rgba(2,6,23,.30);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        #searchBox {
+            max-width: 560px;
+            flex: 1;
+        }
+
+        .hint {
+            padding: 13px 15px;
+            border-radius: 16px;
+            background: #eef5ff;
+            color: #475569;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        #grid {
+            height: 680px;
+        }
+
+        .dx-datagrid {
+            border-radius: 24px !important;
+            overflow: hidden !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        .dx-datagrid-headers {
+            background: linear-gradient(135deg, #f8fbff, #eef5ff) !important;
+        }
+
+        .dx-datagrid .dx-header-row > td {
+            font-weight: 950 !important;
+            color: #334155 !important;
+        }
+
+        .dx-datagrid-rowsview .dx-row:hover > td {
+            background: #f1f7ff !important;
+        }
+
+        .fast-badge {
+            display: inline-flex;
+            padding: 8px 11px;
+            border-radius: 999px;
+            background: #d1fae5;
+            color: #065f46;
+            font-weight: 950;
+            font-size: 12px;
+        }
+
+        @@media (max-width: 1000px) {
+            .shell { grid-template-columns: 1fr; }
+            .sidebar { position: relative; height: auto; }
+        }
+            
+        /* CLEAN_TEXT_OVERRIDE */
+        .hero p,
+        .hint,
+        .fast-badge {
+            display: none !important;
+        }
+
+        .hero {
+            padding: 24px 28px !important;
+            margin-bottom: 18px !important;
+        }
+
+        .hero h2 {
+            font-size: 34px !important;
+            margin: 0 !important;
+        }
+
+        .toolbar {
+            margin-top: 0 !important;
+        }
+</style>
+
+<style>
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    a, button {
+        pointer-events: auto !important;
+    }
+
+    .top-nav a,
+    .nav-link,
+    .link-btn {
+        cursor: pointer !important;
+        user-select: none;
+    }
+
+    * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.12s !important;
+    }
+</style>
+
+</head>
+
+<body>
+    <main class="shell">
+        <aside class="sidebar">
+            <div class="logo">BN</div>
+            <h1>Барааны нөөц</h1>
+
+            <nav class="nav">
+                <a href="/Portal">Нүүр хуудас</a>
+                <a class="active" href="/Products">Нийт бараа</a>
+                
+                <a href="/Smart">Алдаа засах</a>
+                <a href="/Login/Logout">Гарах</a>
+            </nav>
+        </aside>
+
+        <section class="main">
+            <div class="hero">
+                <div class="hero-top">
+                    <div>
+                        <h2>Нийт бараа</h2>
+                        <p></p>
+                    </div>
+                    <div class="role-pill">@currentUsername · @currentRole</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="toolbar">
+                    <div id="searchBox"></div>
+                    @if (isAdmin)
+                    {
+                        <div id="addBtn"></div>
+                    }
+                </div>
+
+                <div id="grid"></div>
+            </div>
+        </section>
+    </main>
 
     <script>
         const categories = @Html.Raw(categoriesJson);
         const suppliers = @Html.Raw(suppliersJson);
-        const currentRole = "@Context.Session.GetString("RoleName")";
-        const canEdit = currentRole === "Admin";
+        const isAdmin = @isAdmin.ToString().ToLower();
+        let searchValue = "";
 
-        let productSearchText = "";
-        let anomalySearchText = "";
-
-        const productStore = new DevExpress.data.CustomStore({
+        const store = new DevExpress.data.CustomStore({
             key: "ProductID",
-            loadMode: "processed",
 
             load: function (loadOptions) {
-                const params = new URLSearchParams();
+                const skip = loadOptions.skip || 0;
+                const take = loadOptions.take || 100;
 
-                params.append("skip", 0);
-                params.append("take", 60000);
+                const url =
+                    `/Products/GridData?skip=${skip}&take=${take}&searchValue=${encodeURIComponent(searchValue)}`;
 
-                if (productSearchText) {
-                    params.append("searchValue", productSearchText);
-                }
-
-                if (loadOptions.sort) {
-                    params.append("sort", JSON.stringify(loadOptions.sort));
-                }
-
-                return fetch("/Products/GridData?" + params.toString())
-                    .then(response => response.json());
+                return fetch(url)
+                    .then(r => r.text())
+                    .then(text => {
+                        try {
+                            return JSON.parse(text);
+                        } catch (e) {
+                            console.error("GridData JSON биш:", text);
+                            throw new Error("Grid data ачаалах үед алдаа гарлаа.");
+                        }
+                    });
             },
 
             insert: function (values) {
                 return fetch("/Products/GridInsert", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(values)
-                }).then(async response => {
-                    if (!response.ok) {
-                        const error = await response.json();
-                        throw error.message;
-                    }
-
-                    return response.json();
+                }).then(r => {
+                    if (!r.ok) throw new Error("Нэмэх эрхгүй эсвэл алдаа гарлаа.");
+                    return r.json();
                 });
             },
 
             update: function (key, values) {
                 return fetch("/Products/GridUpdate", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        key: key,
-                        values: values
-                    })
-                }).then(async response => {
-                    if (!response.ok) {
-                        const error = await response.json();
-                        throw error.message;
-                    }
-
-                    return response.json();
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key: key, values: JSON.stringify(values) })
+                }).then(r => {
+                    if (!r.ok) throw new Error("Засах эрхгүй эсвэл алдаа гарлаа.");
+                    return r.json();
                 });
             },
 
             remove: function (key) {
                 return fetch("/Products/GridDelete", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        productID: key
-                    })
-                }).then(async response => {
-                    if (!response.ok) {
-                        const error = await response.json();
-                        throw error.message;
-                    }
-
-                    return response.json();
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key: key })
+                }).then(r => {
+                    if (!r.ok) throw new Error("Устгах эрхгүй эсвэл алдаа гарлаа.");
+                    return r.json();
                 });
             }
         });
 
-        $("#productsGrid").dxDataGrid({
-            dataSource: productStore,
-            keyExpr: "ProductID",
-            remoteOperations: false,
-            height: 680,
-            showBorders: true,
-            rowAlternationEnabled: true,
-            columnAutoWidth: true,
-            allowColumnResizing: true,
-            allowColumnReordering: true,
-            repaintChangesOnly: true,
-            scrolling: {
-                mode: "virtual",
-                rowRenderingMode: "virtual",
-                columnRenderingMode: "virtual",
-                showScrollbar: "always",
-                useNative: false
-            },
-            paging: {
-                enabled: false
-            },
-            pager: {
-                visible: false
-            },
-            sorting: {
-                mode: "multiple"
-            },
-            editing: {
-                mode: "cell",
-                allowAdding: canEdit,
-                allowUpdating: canEdit,
-                allowDeleting: canEdit,
-                useIcons: true,
-                confirmDelete: true
-            },
-            loadPanel: {
-                enabled: true,
-                text: "Бараа ачаалж байна..."
-            },
-            onToolbarPreparing: function (e) {
-                e.toolbarOptions.items.unshift({
-                    location: "before",
-                    widget: "dxTextBox",
-                    options: {
-                        width: 430,
-                        placeholder: "Нэр, barcode, ангилал, нийлүүлэгчээр хайх",
-                        valueChangeEvent: "keyup",
-                        onValueChanged: function (args) {
-                            productSearchText = args.value;
-                            e.component.pageIndex(0);
-                            e.component.refresh();
-                        }
-                    }
-                });
-            },
-            onInitNewRow: function (e) {
-                e.data.Barcode = "NEW" + Date.now();
-                e.data.ProductName = "Шинэ бараа";
-                e.data.CategoryID = categories.length > 0 ? categories[0].id : 1;
-                e.data.SupplierID = suppliers.length > 0 ? suppliers[0].id : 1;
-                e.data.SalePrice = 0;
-                e.data.CostPrice = 0;
-                e.data.StockQty = 0;
-                e.data.MinStockQty = 10;
-            },
-            columns: [
-                {
-                    dataField: "ProductID",
-                    caption: "ID",
-                    allowEditing: false,
-                    width: 90
-                },
-                {
-                    dataField: "Barcode",
-                    caption: "Barcode",
-                    minWidth: 160,
-                    validationRules: [
-                        { type: "required", message: "Barcode заавал оруулна" }
-                    ]
-                },
-                {
-                    dataField: "ProductName",
-                    caption: "Нэр",
-                    minWidth: 230,
-                    validationRules: [
-                        { type: "required", message: "Нэр заавал оруулна" }
-                    ]
-                },
-                {
-                    dataField: "CategoryID",
-                    caption: "Ангилал",
-                    minWidth: 160,
-                    lookup: {
-                        dataSource: categories,
-                        valueExpr: "id",
-                        displayExpr: "name"
-                    }
-                },
-                {
-                    dataField: "SupplierID",
-                    caption: "Нийлүүлэгч",
-                    minWidth: 200,
-                    lookup: {
-                        dataSource: suppliers,
-                        valueExpr: "id",
-                        displayExpr: "name"
-                    }
-                },
-                {
-                    dataField: "SalePrice",
-                    caption: "Үнэ",
-                    dataType: "number",
-                    format: "#,##0₮",
-                    minWidth: 120
-                },
-                {
-                    dataField: "CostPrice",
-                    caption: "Өртөг",
-                    dataType: "number",
-                    format: "#,##0₮",
-                    minWidth: 120
-                },
-                {
-                    dataField: "StockQty",
-                    caption: "Үлдэгдэл",
-                    dataType: "number",
-                    minWidth: 120
-                },
-                {
-                    dataField: "MinStockQty",
-                    caption: "Доод хэмжээ",
-                    dataType: "number",
-                    minWidth: 130
-                },
-                {
-                    dataField: "Status",
-                    caption: "Төлөв",
-                    allowEditing: false,
-                    minWidth: 100
+        $("#searchBox").dxTextBox({
+            placeholder: "Нэр, barcode, ангилал, нийлүүлэгчээр хайх",
+            mode: "search",
+            showClearButton: true,
+            onValueChanged: function (e) {
+                searchValue = e.value || "";
+                $("#grid").dxDataGrid("instance").refresh();
+            }
+        });
+
+        if (isAdmin) {
+            $("#addBtn").dxButton({
+                icon: "plus",
+                text: "Бараа нэмэх",
+                type: "default",
+                stylingMode: "contained",
+                onClick: function () {
+                    $("#grid").dxDataGrid("instance").addRow();
                 }
-            ],
-            summary: {
-                totalItems: [
-                    {
-                        column: "ProductID",
-                        summaryType: "count",
-                        displayFormat: "Нийт: {0} мөр"
-                    }
-                ]
-            },
-            onRowUpdated: function () {
-                DevExpress.ui.notify("Амжилттай хадгаллаа", "success", 900);
-            },
-            onRowInserted: function () {
-                DevExpress.ui.notify("Шинэ бараа нэмэгдлээ", "success", 900);
-                loadInsight();
-                $("#anomalyGrid").dxDataGrid("instance").refresh();
-            },
-            onRowRemoved: function () {
-                DevExpress.ui.notify("Бараа устгагдлаа", "success", 900);
-                loadInsight();
-                $("#anomalyGrid").dxDataGrid("instance").refresh();
-            },
-            onDataErrorOccurred: function (e) {
-                DevExpress.ui.notify(e.error.message || e.error, "error", 1800);
-            }
-        });
-
-        function loadInsight() {
-            fetch("/Products/InsightSummary")
-                .then(response => response.json())
-                .then(data => {
-                    document.getElementById("lowStockCount").textContent = Number(data.lowStockCount ?? 0).toLocaleString();
-                    document.getElementById("priceIssueCount").textContent = Number(data.priceIssueCount ?? 0).toLocaleString();
-                    document.getElementById("outOfStockCount").textContent = Number(data.outOfStockCount ?? 0).toLocaleString();
-                    document.getElementById("negativeStockCount").textContent = Number(data.negativeStockCount ?? 0).toLocaleString();
-                });
+            });
         }
 
-        const categoryStore = new DevExpress.data.CustomStore({
-            load: function () {
-                return fetch("/Products/CategoryInsight")
-                    .then(response => response.json());
-            }
-        });
-
-        $("#categoryPie").dxPieChart({
-            dataSource: categoryStore,
-            palette: "Soft Pastel",
-            series: [
-                {
-                    argumentField: "CategoryName",
-                    valueField: "TotalStockValue",
-                    label: {
-                        visible: true,
-                        connector: {
-                            visible: true
-                        },
-                        format: "#,##0₮"
-                    }
-                }
-            ],
-            legend: {
-                horizontalAlignment: "center",
-                verticalAlignment: "bottom"
-            },
-            tooltip: {
-                enabled: true,
-                format: "#,##0₮"
-            }
-        });
-
-        $("#categoryGrid").dxDataGrid({
-            dataSource: categoryStore,
-            showBorders: true,
-            rowAlternationEnabled: true,
-            columnAutoWidth: true,
-            height: 380,
-            columns: [
-                {
-                    dataField: "CategoryName",
-                    caption: "Ангилал"
-                },
-                {
-                    dataField: "ProductCount",
-                    caption: "Барааны тоо",
-                    dataType: "number"
-                },
-                {
-                    dataField: "TotalStockQty",
-                    caption: "Нийт үлдэгдэл",
-                    dataType: "number"
-                },
-                {
-                    dataField: "TotalStockValue",
-                    caption: "Үлдэгдлийн үнэ",
-                    dataType: "number",
-                    format: "#,##0₮"
-                }
-            ]
-        });
-
-        const anomalyStore = new DevExpress.data.CustomStore({
-            key: "AnomalyKey",
-            loadMode: "processed",
-            load: function (loadOptions) {
-                const params = new URLSearchParams();
-
-                params.append("skip", loadOptions.skip ?? 0);
-                params.append("take", loadOptions.take ?? 100);
-
-                if (anomalySearchText) {
-                    params.append("searchValue", anomalySearchText);
-                }
-
-                return fetch("/Products/AnomalyData?" + params.toString())
-                    .then(response => response.json());
-            }
-        });
-
-        $("#anomalyGrid").dxDataGrid({
-            dataSource: anomalyStore,
-            keyExpr: "AnomalyKey",
+        $("#grid").dxDataGrid({
+            dataSource: store,
+            keyExpr: "ProductID",
             remoteOperations: {
                 paging: true
             },
-            height: 520,
-            showBorders: true,
-            rowAlternationEnabled: true,
-            columnAutoWidth: true,
-            allowColumnResizing: true,
+            scrolling: {
+                mode: "virtual",
+                rowRenderingMode: "virtual",
+                showScrollbar: "always"
+            },
             paging: {
-                enabled: true,
                 pageSize: 100
             },
             pager: {
                 visible: false
             },
-            onToolbarPreparing: function (e) {
-                e.toolbarOptions.items.unshift({
-                    location: "before",
-                    widget: "dxTextBox",
-                    options: {
-                        width: 430,
-                        placeholder: "Anomaly хайх",
-                        valueChangeEvent: "keyup",
-                        onValueChanged: function (args) {
-                            anomalySearchText = args.value;
-                            e.component.pageIndex(0);
-                            e.component.refresh();
-                        }
-                    }
-                });
+            repaintChangesOnly: true,
+            showBorders: false,
+            rowAlternationEnabled: true,
+            hoverStateEnabled: true,
+            columnAutoWidth: true,
+            allowColumnResizing: true,
+            height: 680,
+
+            loadPanel: {
+                enabled: true,
+                text: "Ачаалж байна..."
             },
+
+            editing: {
+                mode: "cell",
+                allowAdding: isAdmin,
+                allowUpdating: isAdmin,
+                allowDeleting: isAdmin,
+                useIcons: true
+            },
+
             columns: [
+                { dataField: "ProductID", caption: "ID", width: 80, allowEditing: false },
+                { dataField: "Barcode", caption: "Barcode", width: 150 },
+                { dataField: "ProductName", caption: "Барааны нэр", minWidth: 230 },
                 {
-                    dataField: "Severity",
-                    caption: "Түвшин",
-                    width: 110,
-                    cellTemplate: function (container, options) {
-                        $("<span>")
-                            .addClass("severity-badge severity-" + options.value)
-                            .text(options.value)
-                            .appendTo(container);
+                    dataField: "CategoryID",
+                    caption: "Ангилал",
+                    width: 170,
+                    lookup: {
+                        dataSource: categories,
+                        valueExpr: "Id",
+                        displayExpr: "Name"
                     }
                 },
                 {
-                    dataField: "AnomalyType",
-                    caption: "Төрөл",
-                    minWidth: 160
-                },
-                {
-                    dataField: "ProductID",
-                    caption: "ID",
-                    width: 80
-                },
-                {
-                    dataField: "Barcode",
-                    caption: "Barcode",
-                    minWidth: 160
-                },
-                {
-                    dataField: "ProductName",
-                    caption: "Нэр",
-                    minWidth: 220
-                },
-                {
-                    dataField: "CategoryName",
-                    caption: "Ангилал",
-                    minWidth: 150
-                },
-                {
-                    dataField: "SupplierName",
+                    dataField: "SupplierID",
                     caption: "Нийлүүлэгч",
-                    minWidth: 180
+                    width: 190,
+                    lookup: {
+                        dataSource: suppliers,
+                        valueExpr: "Id",
+                        displayExpr: "Name"
+                    }
                 },
-                {
-                    dataField: "StockQty",
-                    caption: "Үлдэгдэл",
-                    dataType: "number"
-                },
-                {
-                    dataField: "MinStockQty",
-                    caption: "Доод хэмжээ",
-                    dataType: "number"
-                },
-                {
-                    dataField: "SalePrice",
-                    caption: "Үнэ",
-                    dataType: "number",
-                    format: "#,##0₮"
-                },
-                {
-                    dataField: "CostPrice",
-                    caption: "Өртөг",
-                    dataType: "number",
-                    format: "#,##0₮"
-                },
-                {
-                    dataField: "Description",
-                    caption: "Тайлбар",
-                    minWidth: 280
-                }
-            ]
+                { dataField: "SalePrice", caption: "Зарах үнэ", dataType: "number", format: "#,##0₮", width: 130 },
+                { dataField: "CostPrice", caption: "Авах үнэ", dataType: "number", format: "#,##0₮", width: 130 },
+                { dataField: "StockQty", caption: "Үлдэгдэл", dataType: "number", width: 115 },
+                { dataField: "MinStockQty", caption: "Доод нөөц", dataType: "number", width: 115 },
+                { dataField: "Status", caption: "Төлөв", width: 110 }
+            ],
+
+            onDataErrorOccurred: function (e) {
+                DevExpress.ui.notify(e.error.message || "Grid дээр алдаа гарлаа.", "error", 3000);
+            }
+        });
+    </script>
+
+<!-- inventory-chatbot-widget -->
+<div class="inventory-chatbot-widget" id="inventoryChatbotWidget">
+    <button class="chatbot-toggle" type="button" onclick="toggleInventoryChatbot()">
+        💬
+    </button>
+
+    <section class="chatbot-panel" id="inventoryChatbotPanel">
+        <div class="chatbot-head">
+            <div>
+                <strong>Системийн туслах</strong>
+                <span>Бараа, үлдэгдэл, үнэ асуугаарай</span>
+            </div>
+            <button type="button" onclick="toggleInventoryChatbot()">×</button>
+        </div>
+
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="bot-msg">
+                Сайн байна уу. Надаас “нийт бараа хэд вэ”, “Бага нөөц бараа”, “Үнийн алдаа” гэж асууж болно.
+            </div>
+        </div>
+
+        <div class="chatbot-quick">
+            <button type="button" onclick="quickAsk('нийт бараа хэд вэ')">Нийт бараа</button>
+            <button type="button" onclick="quickAsk('Бага нөөц бараа харуул')">Бага нөөц</button>
+            <button type="button" onclick="quickAsk('Үнийн алдаатай бараа харуул')">Үнийн алдаа</button>
+        </div>
+
+        <form class="chatbot-form" onsubmit="sendChatbotMessage(event)">
+            <input id="chatbotInput" autocomplete="off" placeholder="Асуултаа бич..." />
+            <button type="submit">Илгээх</button>
+        </form>
+    </section>
+</div>
+
+<style>
+.inventory-chatbot-widget {
+    position: fixed;
+    right: 26px;
+    bottom: 26px;
+    z-index: 999999;
+    font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+
+.chatbot-toggle {
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 22px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 26px;
+    background: linear-gradient(135deg, #7c3aed, #2563eb, #06b6d4);
+    box-shadow: 0 20px 48px rgba(37, 99, 235, .38);
+}
+
+.chatbot-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 78px;
+    width: 390px;
+    overflow: hidden;
+    border-radius: 26px;
+    background: rgba(255,255,255,.98);
+    border: 1px solid rgba(255,255,255,.72);
+    box-shadow: 0 30px 90px rgba(2,6,23,.34);
+}
+
+.chatbot-panel.open {
+    display: block;
+}
+
+.chatbot-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+.chatbot-head strong {
+    display: block;
+    font-size: 17px;
+}
+
+.chatbot-head span {
+    display: block;
+    margin-top: 4px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.chatbot-head button {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 24px;
+    background: rgba(255,255,255,.12);
+}
+
+.chatbot-messages {
+    height: 310px;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+    background: #f8fbff;
+}
+
+.bot-msg,
+.user-msg {
+    white-space: pre-line;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.bot-msg {
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+}
+
+.user-msg {
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    justify-self: end;
+    max-width: 88%;
+}
+
+.chatbot-quick {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.chatbot-quick button {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 11px;
+    cursor: pointer;
+    font-weight: 850;
+    white-space: nowrap;
+    color: #1e293b;
+    background: #e2e8f0;
+}
+
+.chatbot-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.chatbot-form input {
+    min-height: 44px;
+    border-radius: 15px;
+    border: 1px solid #dbe5f2;
+    padding: 0 13px;
+    outline: none;
+    font-weight: 750;
+}
+
+.chatbot-form input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 4px rgba(124,58,237,.12);
+}
+
+.chatbot-form button {
+    border: none;
+    border-radius: 15px;
+    padding: 0 15px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: 950;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+@@media (max-width: 600px) {
+    .chatbot-panel {
+        width: calc(100vw - 34px);
+        right: -8px;
+    }
+}
+</style>
+
+<script>
+function toggleInventoryChatbot() {
+    const panel = document.getElementById("inventoryChatbotPanel");
+    panel.classList.toggle("open");
+}
+
+function appendChatMessage(text, type) {
+    const box = document.getElementById("chatbotMessages");
+    const div = document.createElement("div");
+    div.className = type === "user" ? "user-msg" : "bot-msg";
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+function quickAsk(text) {
+    const input = document.getElementById("chatbotInput");
+    input.value = text;
+    sendChatbotText(text);
+}
+
+async function sendChatbotMessage(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("chatbotInput");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    input.value = "";
+    await sendChatbotText(text);
+}
+
+async function sendChatbotText(text) {
+    appendChatMessage(text, "user");
+
+    try {
+        const response = await fetch("/Chatbot/Ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: text })
         });
 
-        loadInsight();
-    </script>
+        const result = await response.json();
+
+        if (result.success) {
+            appendChatMessage(result.reply, "bot");
+        } else {
+            appendChatMessage(result.message || "Хариу авах үед алдаа гарлаа.", "bot");
+        }
+    } catch (error) {
+        appendChatMessage("Сервертэй холбогдоход алдаа гарлаа.", "bot");
+        console.error(error);
+    }
+}
+</script>
+
+<script id="remove-smart-menu-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("a, button, li").forEach(function (el) {
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        if (text === "Ухаалаг хяналт" || text === "Ухаалаг хяналт нээх") {
+            el.remove();
+        }
+    });
+});
+</script>
+
+
+<script id="translate-critical-label-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("body *").forEach(function (el) {
+        if (el.children.length > 0) return;
+
+        const text = (el.textContent || "").trim();
+
+        if (text === "Critical") {
+            el.textContent = "Нөөц дууссан";
+        }
+
+        if (text === "Low Stock") {
+            el.textContent = "Бага нөөц";
+        }
+
+        if (text === "Price Risk") {
+            el.textContent = "Үнийн эрсдэл";
+        }
+    });
+});
+</script>
+
+
+<style id="products-fullscreen-patch">
+    html,
+    body {
+        width: 100% !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Зүүн sidebar-г Нийт бараа page дээр нуух */
+    aside,
+    .sidebar,
+    .side-bar,
+    .left-sidebar,
+    .side-nav,
+    .navigation,
+    .app-sidebar {
+        display: none !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 0 !important;
+    }
+
+    /* Main хэсгийг бүтэн дэлгэц болгох */
+    main,
+    .main,
+    .content,
+    .main-content,
+    .page,
+    .page-content,
+    .app,
+    .app-shell,
+    .layout,
+    .products-page,
+    .products-shell,
+    .products-content {
+        width: 100vw !important;
+        max-width: none !important;
+        min-width: 100vw !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        margin: 0 !important;
+        padding: 18px !important;
+        left: 0 !important;
+        right: 0 !important;
+        display: block !important;
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Grid байгаа цагаан card-г дэлгэц дүүргэнэ */
+    .grid-card,
+    .table-card,
+    .products-card,
+    .content-card,
+    .dx-card,
+    .card {
+        width: calc(100vw - 36px) !important;
+        max-width: none !important;
+        height: calc(100vh - 36px) !important;
+        max-height: calc(100vh - 36px) !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        border-radius: 26px !important;
+        overflow: hidden !important;
+    }
+
+    /* Search + add button хэсэг */
+    .toolbar,
+    .grid-toolbar,
+    .products-toolbar,
+    .top-actions,
+    .search-row {
+        width: 100% !important;
+        margin: 0 0 16px 0 !important;
+    }
+
+    /* DevExtreme grid-г бүтэн өндөртэй болгох */
+    .dx-datagrid,
+    .dx-gridbase-container,
+    .dx-datagrid-rowsview,
+    .dx-datagrid-headers,
+    #productsGrid,
+    #gridContainer,
+    #dataGrid {
+        max-width: none !important;
+    }
+
+    .dx-datagrid {
+        width: 100% !important;
+        height: calc(100vh - 120px) !important;
+    }
+
+    .dx-datagrid-rowsview {
+        height: calc(100vh - 185px) !important;
+        max-height: calc(100vh - 185px) !important;
+    }
+
+    /* Chatbot grid дээр саад болоод байвал арай доош жижиг болгоно */
+    .inventory-chatbot-widget {
+        transform: scale(.86) !important;
+        transform-origin: right bottom !important;
+    }
+</style>
+
+<script id="products-fullscreen-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("aside, .sidebar, .side-bar, .left-sidebar, .side-nav, .navigation, .app-sidebar")
+        .forEach(function (el) {
+            el.remove();
+        });
+
+    document.querySelectorAll(".dx-datagrid").forEach(function (grid) {
+        grid.style.width = "100%";
+        grid.style.height = "calc(100vh - 120px)";
+    });
+
+    setTimeout(function () {
+        window.dispatchEvent(new Event("resize"));
+    }, 300);
+});
+</script>
+
+
+<style id="products-up-home-patch">
+    body {
+        overflow: hidden !important;
+    }
+
+    main,
+    .main,
+    .page,
+    .page-content,
+    .main-content,
+    .products-page,
+    .products-shell,
+    .products-content {
+        padding-top: 6px !important;
+    }
+
+    .products-compact-header {
+        min-height: 68px !important;
+        height: auto !important;
+        padding: 14px 28px !important;
+        margin-top: 0 !important;
+        margin-bottom: 10px !important;
+        border-radius: 24px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 16px !important;
+    }
+
+    .products-compact-header h1,
+    .products-compact-header h2 {
+        font-size: 34px !important;
+        line-height: 1.1 !important;
+        margin: 0 !important;
+    }
+
+    .products-home-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 48px !important;
+        padding: 0 20px !important;
+        border-radius: 999px !important;
+        color: #fff !important;
+        text-decoration: none !important;
+        font-weight: 950 !important;
+        font-size: 16px !important;
+        background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
+        box-shadow: 0 14px 32px rgba(37,99,235,.25) !important;
+        white-space: nowrap !important;
+    }
+
+    .products-home-btn:hover {
+        transform: translateY(-1px) !important;
+    }
+
+    .products-grid-card {
+        margin-top: 8px !important;
+        height: calc(100vh - 110px) !important;
+        max-height: calc(100vh - 110px) !important;
+        overflow: hidden !important;
+    }
+
+    .products-grid-card .dx-datagrid,
+    .products-grid-card #productsGrid,
+    .products-grid-card #gridContainer,
+    .products-grid-card #dataGrid {
+        height: calc(100vh - 185px) !important;
+        max-height: calc(100vh - 185px) !important;
+    }
+
+    .products-grid-card .dx-datagrid-rowsview {
+        height: calc(100vh - 255px) !important;
+        max-height: calc(100vh - 255px) !important;
+    }
+</style>
+
+<script id="products-up-home-script">
+document.addEventListener("DOMContentLoaded", function () {
+    const title = Array.from(document.querySelectorAll("h1, h2"))
+        .find(function (x) {
+            return (x.textContent || "").replace(/\s+/g, " ").trim() === "Нийт бараа";
+        });
+
+    if (title) {
+        let header = title;
+
+        for (let i = 0; i < 8; i++) {
+            if (!header.parentElement) break;
+
+            header = header.parentElement;
+            const rect = header.getBoundingClientRect();
+
+            if (rect.width > window.innerWidth * 0.55 && rect.height >= 55 && rect.height <= 180) {
+                break;
+            }
+        }
+
+        header.classList.add("products-compact-header");
+
+        if (!document.getElementById("productsHomeButton")) {
+            const homeBtn = document.createElement("a");
+            homeBtn.id = "productsHomeButton";
+            homeBtn.className = "products-home-btn";
+            homeBtn.href = "/Portal";
+            homeBtn.textContent = "← Нүүр хуудас";
+
+            header.insertBefore(homeBtn, header.firstChild);
+        }
+    }
+
+    const grid = document.querySelector(".dx-datagrid");
+    if (grid) {
+        let card = grid;
+
+        for (let i = 0; i < 8; i++) {
+            if (!card.parentElement) break;
+
+            card = card.parentElement;
+            const rect = card.getBoundingClientRect();
+
+            if (rect.width > window.innerWidth * 0.55 && rect.height > 300) {
+                card.classList.add("products-grid-card");
+                break;
+            }
+        }
+
+        grid.style.height = "calc(100vh - 185px)";
+    }
+
+    setTimeout(function () {
+        window.dispatchEvent(new Event("resize"));
+    }, 250);
+});
+</script>
+
+
+<script id="username-only-display-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("body *").forEach(function (el) {
+        if (el.children.length > 0) return;
+
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        const match = text.match(/^([a-zA-Z0-9_.-]+)\s*[•·-]\s*(Admin|Viewer|User|Админ|Хэрэглэгч)$/);
+
+        if (match) {
+            el.textContent = match[1];
+        }
+    });
+});
+</script>
+
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

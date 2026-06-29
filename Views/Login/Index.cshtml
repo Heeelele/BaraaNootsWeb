@@ -1,44 +1,95 @@
 ﻿@{
     Layout = null;
+    ViewData["Title"] = "Нэвтрэх";
 }
 
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-    <meta charset="UTF-8">
-    <title>Нэвтрэх</title>
-    <link rel="stylesheet" href="/css/login.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Барааны нөөцийн систем</title>
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
 <body>
-    <div class="login-page">
-        <div class="login-card">
-            <div class="logo">BN</div>
+    <main class="auth-page compact-auth">
+        <section class="auth-card">
+            <div class="brand-row">
+                <div class="brand-logo">BN</div>
+                <div>
+                    <h1>Барааны нөөцийн систем</h1>
+                </div>
+            </div>
 
-            <h1>Барааны нөөцийн систем</h1>
-            <p>Системд нэвтрэх</p>
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert success">@TempData["Success"]</div>
+            }
 
             @if (ViewBag.Error != null)
             {
-                <div class="error-box">@ViewBag.Error</div>
+                <div class="alert error">@ViewBag.Error</div>
             }
 
-            <form method="post">
-                <label>Нэвтрэх нэр</label>
-                <input type="text" name="username" placeholder="admin">
+            <form method="post" asp-controller="Login" asp-action="Index" class="auth-form">
+                <label>
+                    <span>Нэвтрэх нэр</span>
+                    <input name="username" autocomplete="username" required />
+                </label>
 
-                <label>Нууц үг</label>
-                <input type="password" name="password" placeholder="admin123">
+                <label>
+                    <span>Нууц үг</span>
+                    <input name="password" type="password" autocomplete="current-password" required />
+                </label>
 
                 <button type="submit">Нэвтрэх</button>
             </form>
 
-            <div class="demo-users">
-                <strong>Туршилтын хэрэглэгч:</strong>
-                <span>admin / admin123</span>
-                <span>warehouse / warehouse123</span>
-                <span>cashier / cashier123</span>
+            <div class="auth-footer">
+                <span>Бүртгэлгүй хэрэглэгч үү?</span>
+                <a asp-controller="Login" asp-action="Register">Бүртгүүлэх</a>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <section class="auth-info">
+            
+            <h2>Барааны нөөцийн удирдлагын систем</h2>
+        </section>
+    </main>
+
+<script id="remove-smart-menu-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("a, button, li").forEach(function (el) {
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        if (text === "Ухаалаг хяналт" || text === "Ухаалаг хяналт нээх") {
+            el.remove();
+        }
+    });
+});
+</script>
+
+
+<script id="username-only-display-script">
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("body *").forEach(function (el) {
+        if (el.children.length > 0) return;
+
+        const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+
+        const match = text.match(/^([a-zA-Z0-9_.-]+)\s*[•·-]\s*(Admin|Viewer|User|Админ|Хэрэглэгч)$/);
+
+        if (match) {
+            el.textContent = match[1];
+        }
+    });
+});
+</script>
+
 </body>
 </html>
+
+
+
+
+
